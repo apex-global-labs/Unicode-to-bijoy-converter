@@ -27,6 +27,13 @@ for (const text of samples) {
   checks += 2;
 }
 
+// A danda directly followed by a word must not gain spaces during conversion.
+const punctuationInput='বাংলা।আমি';
+const punctuationOutput=toBijoy(punctuationInput,{flavour:'modern'});
+assert.equal(punctuationOutput.includes(' '),false,'conversion must not insert spaces around danda');
+assert.equal(clean(toUnicode(punctuationOutput)),clean(punctuationInput),'danda spacing must survive round-trip');
+checks+=2;
+
 // Keep the older Bijoy 2000 option available for legacy workflows.
 assert.equal(toBijoy('শিক্ষা', { flavour: 'classic' }), 'wk¶v');
 assert.equal(toBijoy('আমার সোনার বাংলা'), 'Avgvi †mvbvi evsjv');

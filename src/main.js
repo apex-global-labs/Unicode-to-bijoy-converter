@@ -10,7 +10,46 @@ const words=s=>(s.trim().match(/\S+/gu)||[]).length;
 const count=(s,label='অক্ষর')=>bn.format([...s].length)+' '+label+' · '+bn.format(words(s))+' শব্দ';
 let toastTimer;
 function toast(s){const el=$('toast');el.textContent=s;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200);}
-function convert(){const s=input.value;let result='';try{if(s)result=direction==='u2b'?toBijoy(s,{flavour:$('flavour').value}):toUnicode(s,{keepEnglish:true});}catch(e){console.error(e);$('note').textContent='রূপান্তরে সমস্যা হয়েছে।';}output.value=result;$('incount').textContent=count(s);$('outcount').textContent=count(result,direction==='u2b'?'কোড অক্ষর':'অক্ষর');$('status').textContent=result?'রূপান্তর সম্পন্ন':'ফলাফলের অপেক্ষায়';$('status').classList.remove('verified');if(direction==='u2b'&&s){let ok=false;try{ok=norm(toUnicode(result,{keepEnglish:true}))===norm(s);}catch(e){console.error(e);}$('status').textContent=ok?(fontReady?'✓ কোড রাউন্ড-ট্রিপ মিলেছে':'কোড মিলেছে · ফন্ট যাচাই হয়নি'):'রূপান্তর সম্পন্ন · ফলাফল প্রুফরিড করুন';$('status').classList.toggle('verified',ok&&fontReady);}$('note').textContent=direction==='u2b'?(fontReady?'Bijoy legacy কোড SutonnyMJ ফন্টে দেখানো হচ্ছে। Word-এ পেস্ট করার পর SutonnyMJ নির্বাচন করুন।':'SutonnyMJ ফন্ট লোড/যাচাই হয়নি। আউটপুট legacy কোড; সঠিক বাংলা প্রিভিউয়ের জন্য ফন্ট প্রয়োজন।'):'Unicode আউটপুট যেকোনো আধুনিক বাংলা-সমর্থিত অ্যাপে ব্যবহার করা যাবে।';$('preview').textContent=direction==='u2b'?(result||'evsjv †jLvi bgybv'):(s||'evsjv †jLvi bgybv');if($('save').checked){try{localStorage.setItem('bijoy-draft',JSON.stringify({direction,input:s,flavour:$('flavour').value}));}catch{}}}
+function convert(){
+  const s=input.value;
+  let result='',roundTripOk=false;
+  try {
+    if(s) result=direction==='u2b'
+      ? toBijoy(s,{flavour:$('flavour').value})
+      : toUnicode(s,{keepEnglish:true});
+  } catch(e) {
+    console.error(e);
+    $('note').textContent='রূপান্তরে সমস্যা হয়েছে।';
+  }
+  output.value=result;
+  $('incount').textContent=count(s);
+  $('outcount').textContent=count(result,direction==='u2b'?'কোড অক্ষর':'অক্ষর');
+  $('status').classList.remove('verified');
+  if(direction==='u2b'&&s&&result){
+    try {
+      const hasUnconvertedBangla=/[\u0980-\u09ff]/u.test(result);
+      roundTripOk=!hasUnconvertedBangla&&norm(toUnicode(result,{keepEnglish:true}))===norm(s);
+    } catch(e) {
+      console.error(e);
+    }
+    $('status').textContent=roundTripOk?'✓ Bijoy কোড যাচাই হয়েছে':'যাচাই হয়নি · ফলাফল পরীক্ষা করুন';
+    $('status').classList.toggle('verified',roundTripOk);
+  } else {
+    $('status').textContent=result?'রূপান্তর সম্পন্ন':'ফলাফলের অপেক্ষায়';
+  }
+  if(direction==='u2b'){
+    $('note').textContent=(fontReady
+      ? 'SutonnyMJ ফন্ট লোড হয়েছে। আউটপুটের বাংলা প্রিভিউ ফন্টের ওপর নির্ভরশীল। '
+      : 'SutonnyMJ ফন্ট লোড/যাচাই হয়নি; Bijoy কোড কপি করা যাবে, তবে বাংলা প্রিভিউ নির্ভরযোগ্য নয়। ')
+      +'Bijoy encoding-এ একটি বাংলা অক্ষর একাধিক কোডে লেখা হতে পারে, তাই ইনপুট ও আউটপুটের অক্ষরসংখ্যা এক হওয়া জরুরি নয়।';
+  } else {
+    $('note').textContent='Unicode আউটপুট যেকোনো আধুনিক বাংলা-সমর্থিত অ্যাপে ব্যবহার করা যাবে।';
+  }
+  $('preview').textContent=direction==='u2b'?(result||'evsjv †jLvi bgybv'):(s||'evsjv †jLvi bgybv');
+  if($('save').checked){
+    try{localStorage.setItem('bijoy-draft',JSON.stringify({direction,input:s,flavour:$('flavour').value}));}catch{}
+  }
+}
 function setDirection(next,swap=false){if(swap){const a=input.value;input.value=output.value;output.value=a;}direction=next;const u=next==='u2b';$('u2b').classList.toggle('active',u);$('b2u').classList.toggle('active',!u);$('u2b').setAttribute('aria-pressed',String(u));$('b2u').setAttribute('aria-pressed',String(!u));$('inlabel').textContent=u?'UNICODE INPUT':'BIJOY INPUT';$('outlabel').textContent=u?'BIJOY OUTPUT':'UNICODE OUTPUT';$('intitle').textContent=u?'ইউনিকোড বাংলা':'বিজয় লেখা';$('outtitle').textContent=u?'বিজয় লেখা':'ইউনিকোড বাংলা';input.classList.toggle('bijoy',!u);output.classList.toggle('bijoy',u);convert();}
 $('u2b').onclick=()=>setDirection('u2b');$('b2u').onclick=()=>setDirection('b2u');$('swap').onclick=()=>setDirection(direction==='u2b'?'b2u':'u2b',true);
 input.addEventListener('input',()=>{if($('auto').checked)convert();else $('incount').textContent=count(input.value);});$('flavour').onchange=()=>{if(direction==='u2b')convert();};$('convert').onclick=convert;$('auto').onchange=()=>{if($('auto').checked)convert();};
