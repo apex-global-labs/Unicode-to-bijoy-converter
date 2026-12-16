@@ -4,7 +4,7 @@ A browser-based Bengali text workspace for Unicode ↔ Bijoy (SutonnyMJ) convers
 
 ## Features
 - Unicode → Bijoy and Bijoy → Unicode conversion in the browser.
-- SutonnyMJ font preview using the owner-supplied font asset.
+- SutonnyMJ font preview loader is implemented; the optimized binary font must be uploaded as assets/SUTONNYMJ.woff2 before the preview is enabled for all visitors.
 - Bijoy 2000 (classic) and Bijoy 52 (modern) output flavours.
 - Auto conversion, direction swap, copy, paste, clear, TXT import/export, live counts, round-trip check, themes and responsive layout.
 - Optional local draft saving (off by default); conversion text is never sent to a server.
