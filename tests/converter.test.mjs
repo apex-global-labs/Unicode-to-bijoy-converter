@@ -13,19 +13,18 @@ const samples = [
   'রেফ ও কারচিহ্ন',
   'আমি বাংলা লিখি।'
 ];
-const clean = s => s.normalize('NFC').replace(/[\\u200c\\u200d]/g, '');
+const clean = s => s.normalize('NFC').replace(/[\u200c\u200d]/g, '');
 let checks = 0;
 
-// Bijoy 52 / modern is the default and supports reliable round-tripping.
+// Bijoy 52 / modern is the recommended default and supports round-tripping.
 for (const text of samples) {
   const bijoy = toBijoy(text, { flavour: 'modern' });
-  assert.equal(/[\\u0980-\\u09ff]/u.test(bijoy), false, 'Bijoy output should use legacy codes: ' + text);
+  assert.equal(/[\u0980-\u09ff]/u.test(bijoy), false, 'Bijoy output should use legacy codes: ' + text);
   assert.equal(clean(toUnicode(bijoy)), clean(text), 'modern round-trip: ' + text);
   checks += 2;
 }
 
-// Keep the older Bijoy 2000 option available, but don't require its legacy
-// one-character ক্ষ code (¶) to round-trip through the modern decoder.
+// Keep the older Bijoy 2000 option available for legacy workflows.
 assert.equal(toBijoy('শিক্ষা', { flavour: 'classic' }), 'wk¶v');
 assert.equal(toBijoy('আমার সোনার বাংলা'), 'Avgvi †mvbvi evsjv');
 assert.equal(toUnicode('Avgvi †mvbvi evsjv'), 'আমার সোনার বাংলা');
