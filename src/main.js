@@ -27,7 +27,7 @@ function convert(){
   $('status').classList.remove('verified');
   if(direction==='u2b'&&s&&result){
     try {
-      const hasUnconvertedBangla=/[\\u0980-\\u09ff]/u.test(result);
+      const hasUnconvertedBangla=/[\u0980-\u09ff]/u.test(result);
       roundTripOk=!hasUnconvertedBangla&&norm(toUnicode(result,{keepEnglish:true}))===norm(s);
     } catch(e) {
       console.error(e);
