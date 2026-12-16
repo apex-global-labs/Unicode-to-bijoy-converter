@@ -14,8 +14,7 @@ const samples = [
   'আমি বাংলা লিখি।',
   'আমার সোনার বাংলা।আমি তোমায় ভালোবাস',
   'সোনার বাংলা',
-  'বাংলা।আমি',
-  'আমার সোনার বাংলা।আমি তোমায় ভালোবাস'
+  'বাংলা।আমি'
 ];
 const clean = s => s.normalize('NFC').replace(/[\u200c\u200d]/g, '');
 let checks = 0;
@@ -27,6 +26,13 @@ for (const text of samples) {
   assert.equal(clean(toUnicode(bijoy)), clean(text), 'modern round-trip must preserve punctuation and spacing: ' + text);
   checks += 2;
 }
+
+// A danda directly followed by a word must not gain spaces during conversion.
+const punctuationInput='বাংলা।আমি';
+const punctuationOutput=toBijoy(punctuationInput,{flavour:'modern'});
+assert.equal(punctuationOutput.includes(' '),false,'conversion must not insert spaces around danda');
+assert.equal(clean(toUnicode(punctuationOutput)),clean(punctuationInput),'danda spacing must survive round-trip');
+checks+=2;
 
 // Keep the older Bijoy 2000 option available for legacy workflows.
 assert.equal(toBijoy('শিক্ষা', { flavour: 'classic' }), 'wk¶v');
