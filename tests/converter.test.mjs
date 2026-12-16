@@ -11,7 +11,10 @@ const samples = [
   'ত্র',
   'বাংলা ভাষা',
   'রেফ ও কারচিহ্ন',
-  'আমি বাংলা লিখি।'
+  'আমি বাংলা লিখি।',
+  'আমার সোনার বাংলা।আমি তোমায় ভালোবাস',
+  'সোনার বাংলা',
+  'বাংলা।আমি'
 ];
 const clean = s => s.normalize('NFC').replace(/[\u200c\u200d]/g, '');
 let checks = 0;
@@ -20,7 +23,7 @@ let checks = 0;
 for (const text of samples) {
   const bijoy = toBijoy(text, { flavour: 'modern' });
   assert.equal(/[\u0980-\u09ff]/u.test(bijoy), false, 'Bijoy output should use legacy codes: ' + text);
-  assert.equal(clean(toUnicode(bijoy)), clean(text), 'modern round-trip: ' + text);
+  assert.equal(clean(toUnicode(bijoy)), clean(text), 'modern round-trip must preserve punctuation and spacing: ' + text);
   checks += 2;
 }
 
